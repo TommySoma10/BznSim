@@ -1,0 +1,42 @@
+Estrazione del 2026-12-01
+idImpianto;Gestore;Bandiera;Tipo Impianto;Nome Impianto;Indirizzo;Comune;Provincia;Latitudine;Longitudine
+1;Gest 1;Eni;Stradale;Eni 1;Via Roma 1;Milano;MI;45.430749;9.231692
+2;Gest 2;Eni;Stradale;Eni 2;Via Roma 2;Milano;MI;45.483098;9.141263
+3;Gest 3;Q8;Stradale;Q8 3;Via Roma 3;Milano;MI;45.475667;9.161960
+4;Gest 4;Pompe Bianche;Stradale;Pompe Bianche 4;Via Roma 4;Milano;MI;45.471964;9.131105
+5;Gest 5;IP;Stradale;IP 5;Via Roma 5;Milano;MI;45.481096;9.242700
+6;Gest 6;IP;Stradale;IP 6;Via Roma 6;Milano;MI;45.443183;9.132579
+7;Gest 7;IP;Stradale;IP 7;Via Roma 7;Milano;MI;45.443711;9.219178
+8;Gest 8;Pompe Bianche;Stradale;Pompe Bianche 8;Via Roma 8;Milano;MI;45.444269;9.200510
+9;Gest 9;Pompe Bianche;Stradale;Pompe Bianche 9;Via Roma 9;Milano;MI;45.439419;9.225689
+10;Gest 10;IP;Autostradale;IP 10;Via Roma 10;Milano;MI;45.479057;9.140376
+11;Gest 11;Tamoil;Stradale;Tamoil 11;Via Roma 11;Milano;MI;45.478621;9.186318
+12;Gest 12;Eni;Stradale;Eni 12;Via Roma 12;Milano;MI;45.433628;9.190269
+13;Gest 13;IP;Stradale;IP 13;Via Roma 13;Milano;MI;45.461102;9.244296
+14;Gest 14;IP;Stradale;IP 14;Via Roma 14;Milano;MI;45.478352;9.176043
+15;Gest 15;IP;Stradale;IP 15;Via Roma 15;Milano;MI;45.424490;9.234401
+16;Gest 16;IP;Stradale;IP 16;Via Roma 16;Milano;MI;45.453154;9.130190
+17;Gest 17;IP;Stradale;IP 17;Via Roma 17;Milano;MI;45.438368;9.151265
+18;Gest 18;Eni;Stradale;Eni 18;Via Roma 18;Milano;MI;45.494476;9.133895
+19;Gest 19;IP;Stradale;IP 19;Via Roma 19;Milano;MI;45.439965;9.143139
+20;Gest 20;Tamoil;Autostradale;Tamoil 20;Via Roma 20;Milano;MI;45.496157;9.208799
+21;Gest 21;Q8;Stradale;Q8 21;Via Roma 21;Milano;MI;45.450925;9.180510
+22;Gest 22;Eni;Stradale;Eni 22;Via Roma 22;Milano;MI;45.497245;9.181799
+23;Gest 23;Pompe Bianche;Stradale;Pompe Bianche 23;Via Roma 23;Milano;MI;45.455653;9.190757
+24;Gest 24;Eni;Stradale;Eni 24;Via Roma 24;Milano;MI;45.461328;9.156783
+25;Gest 25;Q8;Stradale;Q8 25;Via Roma 25;Milano;MI;45.424703;9.165833
+26;Gest 26;Pompe Bianche;Stradale;Pompe Bianche 26;Via Roma 26;Milano;MI;45.495143;9.219261
+27;Gest 27;IP;Stradale;IP 27;Via Roma 27;Milano;MI;45.467247;9.156111
+28;Gest 28;Q8;Stradale;Q8 28;Via Roma 28;Milano;MI;45.469837;9.134491
+29;Gest 29;Pompe Bianche;Stradale;Pompe Bianche 29;Via Roma 29;Milano;MI;45.435529;9.142531
+30;Gest 30;Q8;Autostradale;Q8 30;Via Roma 30;Milano;MI;45.491974;9.132171
+31;Gest 31;Eni;Stradale;Eni 31;Via Roma 31;Milano;MI;45.454339;9.161984
+32;Gest 32;IP;Stradale;IP 32;Via Roma 32;Milano;MI;45.474969;9.188140
+33;Gest 33;Tamoil;Stradale;Tamoil 33;Via Roma 33;Milano;MI;45.492879;9.155556
+34;Gest 34;IP;Stradale;IP 34;Via Roma 34;Milano;MI;45.443297;9.234090
+35;Gest 35;Pompe Bianche;Stradale;Pompe Bianche 35;Via Roma 35;Milano;MI;45.481620;9.168487
+36;Gest 36;Pompe Bianche;Stradale;Pompe Bianche 36;Via Roma 36;Milano;MI;45.447272;9.203822
+37;Gest 37;IP;Stradale;IP 37;Via Roma 37;Milano;MI;45.449191;9.165466
+38;Gest 38;Eni;Stradale;Eni 38;Via Roma 38;Milano;MI;45.486221;9.131486
+39;Gest 39;Pompe Bianche;Stradale;Pompe Bianche 39;Via Roma 39;Milano;MI;45.439171;9.248579
+40;Gest 40;Pompe Bianche;Autostradale;Pompe Bianche 40;Via Roma 40;Milano;MI;45.487602;9.182212

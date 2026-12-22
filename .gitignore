@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+realsites.json
+node_modules/

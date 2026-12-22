@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Benzinaio">
+<title>Benzinaio Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>/*LFCSS*/</style>
+<script>/*LFJS*/</script>
+<style>
+/*CSS*/
+</style>
+</head>
+<body class="/*BODYCLASS*/">
+<div id="home" class="screen home">
+ <div class="hero">
+  <h1><span>BENZINAIO</span><em>SIMULATOR</em></h1>
+  <p class="lead">Gestisci un distributore su mappe reali. Poi costruisci una compagnia petrolifera e commercia carburante in tutta Europa.</p>
+  <div class="totem big"><div class="th">PREZZI DI OGGI</div><div id="ledrows"></div></div>
+  <div class="menu">
+   <button class="btn pri xl" data-a="newst">⛽ Gestisci il tuo distributore</button>
+   <button class="btn xl" data-a="newmag">🏢 Diventa un magnate del carburante</button>
+   <button class="btn xl" id="continueBtn" data-a="cont" hidden>▶ Continua la partita</button>
+   <div class="row"><button class="btn" data-a="slots">💾 Salvataggi</button><button class="btn" data-a="homemods">🧩 Mod</button><button class="btn" data-a="howto">Come si gioca</button></div>
+  </div>
+  <p id="version" class="muted" style="margin-top:1.4rem"></p>
+ </div>
+</div>
+<div id="wizard" class="screen" hidden>
+ <header><button class="btn home sm" data-a="gohome">🏠 Home</button><div id="wsteps"></div></header>
+ <div id="wbody"></div>
+ <footer><button class="btn" id="wprev" data-a="wprev">Indietro</button><button class="btn pri" id="wnext" data-a="wnext">Avanti</button></footer>
+</div>
+<div id="game" class="screen" hidden>
+ <header id="top">
+  <button class="btn home sm" data-a="gohome">🏠 Home</button>
+  <div id="tBrand"></div>
+  <div class="tk"><small>Data</small><b id="tDate"></b></div>
+  <div class="tk"><small>Cassa</small><b id="tCash"></b></div>
+  <div class="tk nw"><small>Patrimonio</small><b id="tNW"></b></div>
+  <div class="tk"><small>Petrolio</small><b id="tBrent"></b></div>
+  <select id="stSel" data-ch="stsel" hidden></select>
+  <div id="speed"></div><button class="btn xs" data-a="mute" title="Suoni">🔊</button>
+ </header>
+ <nav id="tabs"></nav>
+ <main>
+  <section id="view-arcade"><div class="arc"><div class="cvwrap"><canvas id="cv" width="960" height="540"></canvas><div class="hud" id="hudQ"></div></div><aside id="arcSide"></aside></div></section>
+  <section id="view-map" hidden></section>
+  <section id="view-main" hidden></section>
+ </main>
+</div>
+<div id="toasts"></div><div id="modal" hidden></div>
+<script>
+/*JS*/
+</script>
+</body>
+</html>

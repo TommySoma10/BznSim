@@ -1,0 +1,1 @@
+{"src": "FIXTURE DI TEST, dati inventati", "n": 5, "rows": [["d", "TEST Terminale Alfa", 45.46, 9.19, "TEST Op", null], ["d", "TEST Terminale Beta", 41.9, 12.5, "", null], ["r", "TEST Raffineria Gamma", 45.07, 7.68, "TEST Op", null], ["d", "TEST Terminale Lugano", 46.01, 8.96, "", null], ["d", "TEST Fuori dal gioco", -20, -40, "", null]]}
