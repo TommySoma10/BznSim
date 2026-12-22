@@ -3,7 +3,7 @@
 Gioco gestionale in italiano: parti da una stazione di servizio e arrivi a una rete europea di distributori, depositi e raffinerie. JavaScript senza framework, nessun modulo; la build incolla i `.js` in un unico HTML.
 
 ## Giocare
-- **Lite (offline, per iPhone/iPad/telefono/PC):** cartella `lite/`, pubblicata con GitHub Pages. Si apre una volta con internet, poi *Condividi → Aggiungi a Home* (iOS) o *Installa app* e funziona senza rete. Le partite si salvano nel browser di ciascun dispositivo e non si sincronizzano.
+- **Lite (offline, per iPhone/iPad/telefono/PC):** https://tommysoma10.github.io/BznSim/lite/ (cartella `lite/`, pubblicata con GitHub Pages). Si apre una volta con internet, poi *Condividi → Aggiungi a Home* (iOS) o *Installa app* e funziona senza rete. Le partite si salvano nel browser di ciascun dispositivo e non si sincronizzano.
 - **Completo:** `benzinaio-simulator.html` (e `benzinaio-simulator-iphone.html`), con mappa e dati reali via rete (Nominatim, Overpass, prezzi MIMIT, tile). Va aperto in Chrome o Safari, non in un'anteprima.
 
 ## Costruire e provare
