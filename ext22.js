@@ -158,7 +158,7 @@ function genBrandOffers(){
   if(real.length&&(real[0].emb||Math.random()<.85)){const x=real[rint(0,real.length-1)];
    o=pumOffer(x)}
   else if(act&&area){let lat,lng,ok=false;for(let t=0;t<40&&!ok;t++){const ang=Math.random()*6.2832,rr=area.r*Math.sqrt(Math.random());lat=area.lat+rr*Math.cos(ang)/111;lng=area.lng+rr*Math.sin(ang)/(111*Math.cos(area.lat*Math.PI/180));ok=zHas(area,{lat,lng})}
-   if(ok&&!(PUM.cc.IT&&provOf({lat,lng}))){const q=provOf({lat,lng}),ad=admOf({lat,lng}),cc=q?'IT':(ad&&C[ad[0]]?ad[0]:nearestCountry({lat,lng})),city=nearestCity({lat,lng},cc),dd=dist({lat,lng},city);
+   if(ok&&!PUM.cc[(bestCell({lat,lng})||[])[0]]){const q=provOf({lat,lng}),ad=admOf({lat,lng}),cc=q?'IT':(ad&&C[ad[0]]?ad[0]:nearestCountry({lat,lng})),city=nearestCity({lat,lng},cc),dd=dist({lat,lng},city);
    o={id:'b'+(G.nid++),kind:'fr',who:'Stazione indipendente '+((q||ad)&&dd>12?(q||ad)[q?0:1]+' ('+Math.round(dd)+' km da '+city.n+')':city.n+(dd>8?' ('+Math.round(dd)+' km)':'')),cur:'indipendente',cc,lat,lng,road:dd<6?'urban':['main','rural','hwy'][rint(0,2)],Lw:rint(2,8)*10000,mk:offMk(lat,lng),weeks:rint(52,156),exp:G.t+10*1440}}}
   else{for(let k=0;k<20&&!o;k++){const cc0=wCC(),c0=C[cc0].cities[rint(0,C[cc0].cities.length-1)],lat=c0.lat+rnd(-.3,.3),lng=c0.lng+rnd(-.3,.3);
    const cell=bestCell({lat,lng});if(!cell||!C[cell[0]])continue;/* il punto deve cadere davvero su terra, in un paese del gioco */

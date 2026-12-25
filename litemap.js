@@ -19,8 +19,8 @@ function smInit(){if(SM.d)return;SM.d={};for(const k in MAPK)SM.d[k]=smDec(MAPK[
  const T=new Map(),have=new Set();SM.city=[];for(const cc in C)C[cc].cities.forEach((c,i)=>{have.add(c.n);SM.city.push({n:c.n,x:smX(c.lng),y:smY(c.lat),w:i?500:1000})});
  for(const x of PUM.list){if(x.cc!=='IT')continue;const X=smX(x.lng),Y=smY(x.lat),L=T.get(x.addr)||[];let g=L.find(g=>Math.abs(g.x[0]-X)<.15&&Math.abs(g.y[0]-Y)<.15);if(!g){g={n:x.addr,x:[],y:[]};L.push(g);T.set(x.addr,L)}g.x.push(X);g.y.push(Y)}
  const md=a=>a.slice().sort((p,q)=>p-q)[a.length>>1];for(const L of T.values())for(const g of L)if(!have.has(g.n))SM.city.push({n:smName(g.n),x:md(g.x),y:md(g.y),w:g.x.length});
- SM.city.sort((a,b)=>b.w-a.w);SM.pp=PUM.list.map(x=>[smX(x.lng),smY(x.lat),x.hwy,x.bc]);
- SM.pl=[];{const S=.012,M=new Map(),N=SM.pp;N.forEach((q,i)=>{if(q[2])return;const k=Math.floor(q[0]/S)+','+Math.floor(q[1]/S);(M.get(k)||M.set(k,[]).get(k)).push(i)});N.forEach((q,i)=>{if(q[2])return;const a=Math.floor(q[0]/S),b=Math.floor(q[1]/S),c=[];for(let x=-1;x<2;x++)for(let y=-1;y<2;y++)for(const j of M.get((a+x)+','+(b+y))||[])if(j>i){const d=Math.hypot(N[j][0]-q[0],N[j][1]-q[1]);if(d<S)c.push([d,j])}c.sort((u,v)=>u[0]-v[0]);for(const e of c.slice(0,5))SM.pl.push([q,N[e[1]]])})}
+ SM.city.sort((a,b)=>b.w-a.w);{const g=SM.city.slice(),near=(x,y)=>g.some(c=>c.w>=500&&Math.abs(c.x-x)<.07&&Math.abs(c.y-y)<.07);for(const t of PUM.town){const x=smX(t[2]),y=smY(t[1]);if(!have.has(t[0])&&!near(x,y))SM.city.push({n:t[0],x,y,w:Math.min(400,t[3])})}SM.city.sort((a,b)=>b.w-a.w)}
+ const N=PUM.list.length;SM.px=new Float32Array(N);SM.py=new Float32Array(N);PUM.list.forEach((x,i)=>{SM.px[i]=smX(x.lng);SM.py[i]=smY(x.lat)});
  const R={};for(const q of PROV){const r=R[q[5]]=R[q[5]]||[0,0,0];r[0]+=q[2]*q[4];r[1]+=q[3]*q[4];r[2]+=q[4]}SM.reg=Object.keys(R).map(n=>[n,R[n][0]/R[n][2],R[n][1]/R[n][2]])}
 const SMLayer=L.Renderer.extend({options:{padding:.35},_updatePaths(){},
  _initContainer(){this._container=document.createElement('canvas');this._container.className='smcanvas'},
@@ -38,7 +38,10 @@ const SMLayer=L.Renderer.extend({options:{padding:.35},_updatePaths(){},
   const c=D.c.filter(vis),a=D.a.filter(vis),h=Math.min(1.6,.6+z/12);path(c,1);st(P.sea2,26*h);st(P.sea3,12*h);st(P.coast,2.4);
   for(const G of c){g.beginPath();for(const p of G.r)tr(p,1);g.fillStyle=P.land[G.t];g.fill('evenodd');if(z<5){g.setLineDash([]);g.strokeStyle=P.land[G.t];g.lineWidth=.6;g.stroke()}}
   if(z>=5){for(const G of a){g.beginPath();for(const p of G.r)tr(p,1);g.fillStyle=P.land[G.t];g.fill('evenodd');g.strokeStyle=P.land[G.t];g.lineWidth=1;g.setLineDash([]);g.stroke()}}
-  if(z>=8){const rr=Math.max(2.5,.0042*k),out=q=>{const x=q[0]*k-ox,y=q[1]*k-oy;return x<-rr||y<-rr||x>W+rr||y>H+rr};g.beginPath();for(const q of SM.pp){if(q[2]||out(q))continue;g.moveTo(q[0]*k-ox,q[1]*k-oy);g.lineTo(q[0]*k-ox+.01,q[1]*k-oy)}if(z>=9)for(const[q,e]of SM.pl){if(out(q)&&out(e))continue;g.moveTo(q[0]*k-ox,q[1]*k-oy);g.lineTo(e[0]*k-ox,e[1]*k-oy)}st(P.town,rr*2)}
+  const VP=[];if(z>=8){const m0=.012*k,x0=(ox-m0)/k,x1=(ox+W+m0)/k,y0=(oy-m0)/k,y1=(oy+H+m0)/k,X=SM.px,Y=SM.py;for(let i=0;i<X.length;i++)if(X[i]>x0&&X[i]<x1&&Y[i]>y0&&Y[i]<y1)VP.push(i);
+   const rr=Math.max(2.5,.0042*k),M=new Map(),S=.012;g.beginPath();for(const i of VP){if(PUM.list[i].hwy)continue;const x=X[i]*k-ox,y=Y[i]*k-oy;g.moveTo(x,y);g.lineTo(x+.01,y);if(z<9)continue;
+     const a=Math.floor(X[i]/S),b=Math.floor(Y[i]/S),c=[];for(let u=-1;u<2;u++)for(let v=-1;v<2;v++)for(const j of M.get((a+u)*1e6+b+v)||[]){const d=Math.hypot(X[j]-X[i],Y[j]-Y[i]);if(d<S)c.push([d,j])}c.sort((p,q)=>p[0]-q[0]);for(const e of c.slice(0,4)){g.moveTo(x,y);g.lineTo(X[e[1]]*k-ox,Y[e[1]]*k-oy)}
+     const q=a*1e6+b;M.has(q)?M.get(q).push(i):M.set(q,[i])}st(P.town,rr*2)}
   path(D.l.filter(vis),1);g.fillStyle=P.lake;g.fill();st(P.coast,1);
   if(z>=8){path(D.i.filter(vis),1);st(P.pb,1.2,[4,4])}
   if(z>=5){path(a,1);st(P.ab,z>=8?1.8:.9,z>=8?[7,5]:[])}
@@ -46,7 +49,7 @@ const SMLayer=L.Renderer.extend({options:{padding:.35},_updatePaths(){},
   if(z>=6){const s=D.s.filter(vis),w=z<8?1.1:z<10?2.4:z<12?4:6;path(s);if(z>=8)st(P.rc,w+1.6);st(P.rd,w)}
   if(z>=5){const s=D.m.filter(vis),w=z<7?1.4:z<9?2.8:z<11?4.5:z<13?7:9;path(s);if(z>=7)st(P.mc,w+1.8);st(P.mw,w);if(z>=11)st(P.halo,1.2,[9,8])}
   g.setLineDash([]);
-  if(z>=10&&this.options.pumps)for(const q of SM.pp){const x=q[0]*k-ox,y=q[1]*k-oy;if(x<0||y<0||x>W||y>H)continue;g.beginPath();g.arc(x,y,z>=12?6:4,0,6.2832);g.fillStyle=q[3];g.fill();g.strokeStyle='#fff';g.lineWidth=1.5;g.stroke()}
+  if(z>=10&&this.options.pumps)for(const i of VP){const x=SM.px[i]*k-ox,y=SM.py[i]*k-oy;g.beginPath();g.arc(x,y,z>=12?6:4,0,6.2832);g.fillStyle=PUM.list[i].bc;g.fill();g.strokeStyle='#fff';g.lineWidth=1.5;g.stroke()}
   /* scritte senza sovrapposizioni: prima gli ostacoli (stazioni, depositi, prezzi medi), poi le città per importanza */
   const B=[],hit=q=>B.some(b=>q[0]<b[2]&&q[2]>b[0]&&q[1]<b[3]&&q[3]>b[1]),ob=(la,ln,w,t,u)=>{const x=smX(ln)*k-ox,y=smY(la)*k-oy;B.push([x-w,y-t,x+w,y+u])};
   if(m===MAPS.g)for(const q of SM.ob||[])B.push([q[0]-ox,q[1]-oy,q[2]-ox,q[3]-oy]);
@@ -58,7 +61,7 @@ const SMLayer=L.Renderer.extend({options:{padding:.35},_updatePaths(){},
    for(const q of Q){const l=q[2]==='left'?q[0]:q[2]==='right'?q[0]-w:q[0]-w/2,r=[l-3,q[1]-hh,l+w+3,q[1]+hh];if(hit(r))continue;B.push(r);if(dd){g.beginPath();g.arc(x,y,big?3.4:2.2,0,6.2832);g.fillStyle=P.dot;g.fill();g.strokeStyle=P.halo;g.lineWidth=1.2;g.stroke()}g.textAlign=q[2];wr(t.n,q[0],q[1],P.tx);break}}
   if(z>=6&&z<=8){g.textAlign='center';g.font='700 '+(z<7?9:z<8?12:15)+'px '+ff;for(const r of SM.reg){const t=r[0].toUpperCase().split('').join('\u200a'),x=smX(r[2])*k-ox,y=smY(r[1])*k-oy,w=g.measureText(t).width/2+3,q=[x-w,y-8,x+w,y+8];if(hit(q))continue;B.push(q);wr(t,x,y,P.sub)}}}});
 geoBase=function(m){if(!m.getPane('geo')){const p=m.createPane('geo');p.style.zIndex=150}const ly=new SMLayer({pane:'geo',pumps:m.getContainer().id==='wmap'}).addTo(m);SM.maps=SM.maps.filter(x=>x._map).concat(ly);m.setMaxZoom(14);m.setMinZoom(4);
- if(m.attributionControl){m.attributionControl.setPrefix(false);m.attributionControl.addAttribution('Natural Earth, openpolis, MIMIT')}
+ if(m.attributionControl){m.attributionControl.setPrefix(false);m.attributionControl.addAttribution('Natural Earth, openpolis, MIMIT, © OpenStreetMap')}
  const bg=()=>{m.getContainer().style.background=SM.pal[SM.k].sea};bg();
  const c=L.control({position:'topright'});c.onAdd=()=>{const d=L.DomUtil.create('div','smtog');const t=()=>{d.innerHTML='<button type="button" aria-label="Mappa giorno o notte">'+(SM.k==='day'?'🌙 Notte':'☀️ Giorno')+'</button>'};t();L.DomEvent.disableClickPropagation(d);d.addEventListener('click',()=>{SM.k=SM.k==='day'?'night':'day';try{localStorage.setItem('bs_smk',SM.k)}catch(e){}t();bg();ly._update()});return d};c.addTo(m);
  if(m.getContainer().id==='gmap'){const q=L.control({position:'bottomleft'});q.onAdd=()=>{const d=L.DomUtil.create('div','smleg');d.innerHTML='<i style="background:#3fb96a"></i>economico <i style="background:#e0a526"></i>medio <i style="background:#e5534b"></i>caro';return d};q.addTo(m)}

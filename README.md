@@ -25,10 +25,12 @@ Quote, moltiplicatori, dimensioni e "umori" delle aziende sono valori di gioco, 
 
 ## Distributori reali
 
-`pumps.json` contiene 23.792 impianti italiani con posizione, marchio e scarto di prezzo, ricavati dall'elenco del 24/12/2026.
-Fonte: MIMIT, Osservatorio prezzi carburanti (open data, IODL 2.0). Per aggiornarlo: scarica i due CSV del ministero in una cartella e lancia `python3 make_pumps.py <cartella>`, poi `build.py`.
-`make_pumps.py` scarta gli impianti con coordinate palesemente sbagliate nell'elenco (208 su 24.000). Un Paese estero entra solo quando sono state scaricate tutte le sue città.
-Controllo: `MIMIT_DIR=<cartella> python3 t91.py`. Fuori dall'Italia i concorrenti sono generati; `fetch_pumps.py` li scarica da OpenStreetMap (ODbL) quando i server lo permettono.
+`pumps.json` contiene 153.269 impianti veri con posizione e marchio:
+- Italia, 23.792: elenco MIMIT del 24/12/2026 (Osservatorio prezzi carburanti, IODL 2.0), con lo scarto di prezzo reale. Scartati 208 impianti con coordinate palesemente sbagliate.
+- Altri 38 Paesi, 129.477: © OpenStreetMap contributors, licenza ODbL (https://www.openstreetmap.org/copyright), scaricati con QLever. Esclusi gli impianti privati, quelli solo gas e i doppioni.
+
+Per aggiornarli: `python3 fetch_osm.py <osm>`, `python3 osm_prep.py <osm> <dati>/osm_pumps.json`, i due CSV del ministero in `<dati>`, poi `python3 make_pumps.py <dati>` e `build.py`.
+Controllo: `MIMIT_DIR=<dati> FUEL_TSV=<osm>/fuel.tsv python3 t91.py`.
 
 ## Mappa della Lite
 

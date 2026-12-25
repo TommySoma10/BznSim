@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Costruisce pumps.json (distributori reali incorporati nel gioco) da:
  - anagrafica_impianti_attivi.csv e prezzo_alle_8.csv (MIMIT, Osservatorio prezzi carburanti, licenza IODL 2.0) per l'Italia
- - pumps_*.csv (fetch_pumps.py, © OpenStreetMap contributors, ODbL) per le città estere del gioco, se presenti
+ - osm_pumps.json (fetch_osm.py e poi osm_prep.py, © OpenStreetMap contributors, ODbL) per gli altri Paesi; pump_brands.json: [[id,nome,paesi],...] dei marchi del gioco
 Uso: python3 make_pumps.py <cartella dati>"""
 import sys,os,glob,json,base64,re,statistics as st,collections as co
 D=sys.argv[1]
@@ -72,18 +72,32 @@ for r in keep:r['b']=NAME.get(r['b'],r['b'])
 names=[n for n,_ in co.Counter(r['b'] for r in keep).most_common()];pls=[n for n,_ in co.Counter(r['c'] for r in keep).most_common()]
 out={'date':date,'it':{'n':len(keep),'med':med,'b':names,'c':pls,'x':pack(keep,names,pls)},'eu':[]}
 print('Italia',date,'tenuti',len(keep),'scartati',dict(bad),'mediane',med)
-# estero
-C=json.load(open(D+'/cities.json')) if os.path.exists(D+'/cities.json') else []
-seen=set();eu=co.defaultdict(list)
-for f in glob.glob(D+'/pumps_*.csv'):
-    a,b=map(float,os.path.basename(f)[6:-4].split('_'));ct=min(C,key=lambda c:abs(c[2]-.13-a)+abs(c[3]-.2-b))
-    for l in open(f):
-        q=l.rstrip('\n').split('\t')
-        if len(q)<6 or q[0] in seen or not q[1]:continue
-        seen.add(q[0]);n=(q[3] or q[5] or q[4]).split(';')[0].strip()[:28];eu[ct[0]].append(dict(la=float(q[1]),lo=float(q[2]),b=n,hw=False,c=ct[1],p={}))
-for cc,rs in sorted(eu.items()):
-    if cc=='IT':continue
-    if len({r['c'] for r in rs})<sum(1 for c in C if c[0]==cc):print(cc,'incompleto, non incluso');continue   # un Paese entra solo con tutte le sue città
-    n=[x for x,_ in co.Counter(r['b'] for r in rs).most_common()];c=sorted({r['c'] for r in rs});out['eu'].append({'cc':cc,'n':len(rs),'b':n,'c':c,'x':pack(rs,n,c)})
-    print(cc,len(rs),c,n[:7])
+# estero: osm_pumps.json (fetch_osm.py + osm_prep.py), marchi uniformati ai nomi del gioco
+import unicodedata
+key=lambda s:re.sub(r'[^a-z0-9]','',''.join(c for c in unicodedata.normalize('NFKD',s.lower()) if not unicodedata.combining(c)))
+AL={'total':'TotalEnergies','totalaccess':'TotalEnergies','totalenergiesaccess':'TotalEnergies','totalenergiesexpress':'TotalEnergies','totalexpress':'TotalEnergies','essoexpress':'Esso','shellexpress':'Shell','shellrecharge':'Shell','bpexpress':'BP',
+ 'q8easy':'Q8','tamoilexpress':'Tamoil','aviaxpress':'AVIA','aviaexpress':'AVIA','avia':'AVIA','moeve':'Moeve (Cepsa)','cepsa':'Moeve (Cepsa)','superu':'Système U','hyperu':'Système U','stationu':'Système U','u':'Système U','uexpress':'Système U',
+ 'carrefourmarket':'Carrefour','carrefourcontact':'Carrefour','carrefourexpress':'Carrefour','intermarchesuper':'Intermarché','intermarchecontact':'Intermarché','petrom':'OMV Petrom','turkiyepetrolleri':'TP Petrol','amic':'Amic Energy','virsi':'Virši-A',
+ 'crodux':'Crodux Derivati','hifapetrol':'Hifa Oil','hifa':'Hifa Oil','orlenexpress':'Orlen','optima':'Optima Grupa','nis':'NIS Petrol','leclerc':'E.Leclerc','sainsburyspetrol':"Sainsbury's",'okq8express':'OKQ8','neste24':'Neste','nesteexpress':'Neste','din-x':'Din-X',
+ 'independent':'','freietankstelle':'','freie':'','noname':'','unknown':'','none':'','tankstelle':'','stationservice':'','gasolinera':'','petrolstation':'','fillingstation':'','benzinska':'','benzinkut':'','stacjapaliw':'','stacja':'','cerpacistanice':'','cerpaciastanica':'','degalai':'','degaline':'','independant':'','indipendente':'','azs':'','benzinarie':'','fuelstation':'','gasstation':''}
+CCAL={('CH','coop'):'Coop Pronto',('CH','coopproto'):'Coop Pronto',('CH','agip'):'Eni',('DE','agip'):'Eni',('FR','agip'):'Eni',('AT','agip'):'Eni',('GR','jetoil'):'Mamidoil-Jetoil'}
+BN={key(b[1]):b[1] for b in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'pump_brands.json')))}
+def packE(rs,nb,npl):
+    o=bytearray();pl=pn=0
+    for r in rs:
+        a,b=round(r[0]*1e4),round(r[1]*1e4);var(o,zz(a-pl));var(o,zz(b-pn));pl,pn=a,b;var(o,nb[r[2]]*2+(1 if r[5] else 0));var(o,npl[r[4]])
+    return base64.b64encode(bytes(o)).decode()
+if os.path.exists(D+'/osm_pumps.json'):
+    J=json.load(open(D+'/osm_pumps.json'));out['osm']=J.get('date','')
+    for cc,rs in sorted(J['cc'].items()):
+        dn=co.defaultdict(co.Counter)
+        for r in rs:dn[key(r[2])][r[2]]+=1
+        for r in rs:
+            k=key(r[2]);r[2]=CCAL.get((cc,k),AL.get(k,BN.get(k,dn[k].most_common(1)[0][0] if k else '')))
+        nb=[n for n,_ in co.Counter(r[2] for r in rs).most_common()];pl=[n for n,_ in co.Counter(r[4] for r in rs).most_common()]
+        rs.sort(key=lambda r:(round(r[0]*20),r[1]));q=bytearray();a=b=0
+        for i in pl:
+            t=J['towns'][i];x,y=round(t[0]*100),round(t[1]*100);var(q,zz(x-a));var(q,zz(y-b));a,b=x,y
+        out['eu'].append({'cc':cc,'n':len(rs),'b':nb,'c':[J['towns'][i][2] for i in pl],'q':base64.b64encode(bytes(q)).decode(),'x':packE(rs,{n:i for i,n in enumerate(nb)},{t:i for i,t in enumerate(pl)})})
+    print('estero',sum(e['n'] for e in out['eu']),'in',len(out['eu']),'Paesi')
 json.dump(out,open('pumps.json','w'),ensure_ascii=False,separators=(',',':'));print(os.path.getsize('pumps.json')//1024,'KB')
