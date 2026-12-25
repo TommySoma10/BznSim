@@ -1,5 +1,5 @@
 import sys,os
-parts=['data.js','data2.js','data3.js','core.js','arcade.js','lab.js','ui_a.js','ui_b.js','ext.js','ext2.js','ext3.js','ext4.js','ext5.js','ext6.js','ext7.js','ext8.js','ext9.js','ext10.js','ext11.js','ext12.js','ext13.js','ext14.js','ext15.js','ext16.js','ext17.js','ext18.js','ext19.js','ext20.js','ext21.js','prov.js','adm.js','zpoly.js','ext22.js','ext23.js','ext24.js','ext25.js','ext26.js','offmap_data.js','offmap.js','main.js']
+parts=['data.js','data2.js','data3.js','core.js','arcade.js','lab.js','ui_a.js','ui_b.js','ext.js','ext2.js','ext3.js','ext4.js','ext5.js','ext6.js','ext7.js','ext8.js','ext9.js','ext10.js','ext11.js','ext12.js','ext13.js','ext14.js','ext15.js','ext16.js','ext17.js','ext18.js','ext19.js','ext20.js','ext21.js','prov.js','adm.js','zpoly.js','ext22.js','ext23.js','ext24.js','ext25.js','ext26.js','ext27.js','offmap_data.js','offmap.js','main.js']
 rsp=os.environ.get('REALSITES_JSON',os.path.join(os.path.dirname(os.path.abspath(__file__)),'realsites.json'))
 rs=''
 if os.path.exists(rsp):
