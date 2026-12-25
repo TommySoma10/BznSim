@@ -30,10 +30,10 @@ brandsFor=(o=>function(cc){const n=PUM.nb[cc],l=o(cc);return n?l.sort((a,b)=>(n[
 {let v=EU.list||[];const mix=()=>{const it=v.some(x=>x.cc==='IT'),b=EU.box;return v.concat(PUM.list.filter(x=>x.cc==='IT'?!it:!(b&&v.length&&x.lat>b[0]&&x.lng>b[1]&&x.lat<b[2]&&x.lng<b[3])))};let c=mix();
  Object.defineProperty(EU,'list',{get:()=>c,set(n){v=(n||[]).filter(x=>!x.emb);c=mix()}})}
 const pumD2=(x,la,lo,cl)=>{const a=(x.lat-la)*111,b=(x.lng-lo)*111*cl;return a*a+b*b};
-nearReal=(o=>function(st){const L=PUM.cc[st.cc]||EU.list;if(!L.length)return o(st);const cl=Math.cos(st.lat*Math.PI/180),n={hwy:3,main:5,urban:7,rural:4}[st.road]||4,src=EU.list.length>PUM.list.length||!PUM.cc[st.cc]?EU.list:L;
+nearReal=(o=>function(st){const L=PUM.cc[st.cc]||EU.list;if(!L.length)return o(st);const own=new Set(typeof G!=='undefined'&&G&&G.stations?G.stations.map(s=>s.osm).filter(Boolean):[]),cl=Math.cos(st.lat*Math.PI/180),n={hwy:3,main:5,urban:7,rural:4}[st.road]||4,src=EU.list.length>PUM.list.length||!PUM.cc[st.cc]?EU.list:L;
  let out=[];for(const R of st.road==='hwy'?[30,60]:[4,10,20,40,80]){out=[];for(const x of src){if(x.cc!==st.cc||Math.abs(x.lat-st.lat)*111>R||st.road==='hwy'&&!x.hwy||st.road!=='hwy'&&x.hwy)continue;const d=Math.sqrt(pumD2(x,st.lat,st.lng,cl));if(d>=.06&&d<=R)out.push({d,x})}if(out.length>=3)break}
  if(out.length<3&&st.road==='hwy'){const a=[];for(const x of src){if(x.cc!==st.cc||x.hwy)continue;const d=Math.sqrt(pumD2(x,st.lat,st.lng,cl));if(d>=.06&&d<=40)a.push({d,x})}out=out.concat(a.sort((p,q)=>p.d-q.d).slice(0,3-out.length))}
- return out.sort((a,b)=>a.d-b.d).slice(0,n).map(q=>q.x)})(nearReal);
+ if(own.size)out=out.filter(q=>!own.has(q.x.id));return out.sort((a,b)=>a.d-b.d).slice(0,n).map(q=>q.x)})(nearReal);
 genComps=(o=>function(st,real){const r=o(st,real),src=real&&real.length?real:nearReal(st);if(src.length)for(const c of st.comps){const x=src.find(q=>Math.abs(q.lat-c.lat)<1e-7&&Math.abs(q.lng-c.lng)<1e-7);if(x){c.osm=x.id;if(x.emb){c.n=x.brand;c.pl=x.addr;c.b=x.bo?x.bo.id:'white'}}}return r})(genComps);
 /* sceglie un impianto reale a caso che rispetta la condizione, senza passare tutti i 24.000 */
 function pumPick(cond,max){const L=EU.list,n=L.length;if(!n)return null;let i=rint(0,n-1);const st=[7919,10007,12553,15013][rint(0,3)];for(let k=0;k<Math.min(n,max==null?6000:max);k++){i=(i+st)%n;if(cond(L[i]))return L[i]}return null}

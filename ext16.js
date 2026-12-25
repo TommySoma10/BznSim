@@ -31,7 +31,7 @@ function mapAffil(pts){if(G.mode!=='magnate'||!MAPS.lay)return;const seen={};
  for(const c of s.querySelectorAll('.card'))if(c.querySelector('[data-a=mapbuy]'))c.remove();
  const offs=(G.bo||[]).filter(o=>o.kind==='fr'),aff=new Set(G.contracts.filter(c=>c.fr).map(c=>c.who)).size;
  const rows=offs.map(offerRow).join('')||'<p class="muted">Nessuna offerta al momento. Le stazioni ti scrivono se il tuo marchio è conosciuto, vicino a loro e con prezzi minimi ragionevoli.</p>';
- s.insertAdjacentHTML('afterbegin',card('Offerte di affiliazione ('+offs.length+')',`<p class="muted">Non gestisci i distributori uno per uno: sono le stazioni a proporsi per esporre il tuo marchio. Rete affiliata: <b>${aff}</b> stazioni.</p><div class="slist">${rows}</div>`))}}
+ s.insertAdjacentHTML('afterbegin',card('Offerte di affiliazione ('+offs.length+')',`<p class="muted">Le stazioni affiliate restano dei loro proprietari: si propongono da sole per esporre il tuo marchio. Rete affiliata: <b>${aff}</b> stazioni.</p><div class="slist">${rows}</div>`))}}
 ACT.oflook=el=>{const o=(G.bo||[]).find(x=>x.id===el.dataset.id);if(o&&MAPS.g)MAPS.g.setView([o.lat,o.lng],14)};
 /* rete: cambio insegna per stazione (da scheda Marchio) */
 function netCard(){const rows=G.stations.map(st=>{const d=st.last||{L:{},rev:0,cogs:0,shop:0,shopC:0},u=d.rev-d.cogs+d.shop-d.shopC,p=C[st.cc].pi,bl=brandsFor(st.cc),

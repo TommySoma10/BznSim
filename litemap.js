@@ -79,8 +79,8 @@ euStations=function(){const z=MAPS.g.getZoom(),b=MAPS.g.getBounds().pad(.08),key
    add(L.marker(ll,{icon:L.divIcon({className:'',html:`<div class="smclu${g.o?' of':''}" style="--p:${pxCol(t/g.l.length)};width:${d}px;height:${d}px">${g.n}</div>`,iconSize:[d,d],iconAnchor:[d/2,d/2]}),zIndexOffset:-500}).bindTooltip(num(g.n)+' distributori · media '+pr(a)+' €/L').on('click',()=>MAPS.g.setView(ll,Math.min(14,z+2))))}return}
  const B=SM.ob;V.sort((a,b)=>(of.has(b.id)+rv.has(b.id))-(of.has(a.id)+rv.has(a.id)));
  V.slice(0,900).forEach(x=>{const[px,c0]=col(x),o=of.has(x.id),c=o?'#ffd24a':c0,p=MAPS.g.project([x.lat,x.lng]),r=[p.x-35,p.y-29,p.x+35,p.y+1],free=!smHit(r);if(free)B.push(r);
-  const pop=`<b>${esc(x.brand||'Indipendente')}</b> · ${esc(smName(x.addr||''))}${x.hwy?' · autostrada':''}<br><b>${pr(px)} €/L</b> <small>${x.dp&&x.dp[key]!=null?'(prezzo di gioco, scarto reale)':'(stima del gioco)'}</small>${rv.has(x.id)?'<br>Tuo concorrente diretto':''}${o?'<br><b>★ Ha inviato un\'offerta di affiliazione</b> (scheda Marchio)':''}`;
-  add((free?L.marker([x.lat,x.lng],{icon:smSign(x.bc,smIni(x.brand||'?'),pr(px),c)}):L.circleMarker([x.lat,x.lng],{radius:6,color:'#fff',weight:2,fillColor:c,fillOpacity:1})).bindPopup(pop))})};
+  const pop=`<b>${esc(x.brand||'Indipendente')}</b> · ${esc(smName(x.addr||''))}${x.hwy?' · autostrada':''}<br><b>${pr(px)} €/L</b> <small>${x.dp&&x.dp[key]!=null?'(prezzo di gioco, scarto reale)':'(stima del gioco)'}</small>${rv.has(x.id)?'<br>Tuo concorrente diretto':''}${o?'<br><b>★ Ha inviato un\'offerta di affiliazione</b> (scheda Marchio)':''}${sbBtn(x)}`;
+  add(sbPop(free?L.marker([x.lat,x.lng],{icon:smSign(x.bc,smIni(x.brand||'?'),pr(px),c)}):L.circleMarker([x.lat,x.lng],{radius:6,color:'#fff',weight:2,fillColor:c,fillOpacity:1}),pop))})};
 const smHit=r=>SM.ob.some(q=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]);
 const smKey=()=>{const c=MAPS.g.getCenter(),s=MAPS.g.getSize();return[c.lat,c.lng,MAPS.g.getZoom(),s.x,s.y,EU.on,EU.fk,G.t].join()};
 /* prezzi medi per Paese, senza accavallarsi tra loro e con le mie stazioni */

@@ -15,7 +15,7 @@ with sync_playwright() as p:
     ck('gruppi: la somma è esattamente il numero di impianti nell\'area',all(x[1]==x[2]>0 for x in r),r)
     r=pg.evaluate("""()=>{MAPS.g.setView([45.4642,9.19],13,{animate:false});SM.key='';osmLoad();const R=[...document.querySelectorAll('#gmap .smsign,#gmap .smmine')].filter(e=>e.offsetParent).map(e=>e.getBoundingClientRect());let k=0;for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++)if(R[i].left<R[j].right-3&&R[i].right>R[j].left+3&&R[i].top<R[j].bottom-3&&R[i].bottom>R[j].top+3)k++;return[R.length,k,MAPS.osm.getLayers().length]}""")
     ck('cartellini non sovrapposti',r[0]>10 and r[1]==0,r)
-    pg.evaluate("()=>{const l=MAPS.osm.getLayers().find(l=>l.options.icon);l.openPopup()}");pg.wait_for_timeout(300);ck('scheda dell\'impianto al tocco','€/L' in (pg.text_content('.leaflet-popup-content') or ''))
+    pg.evaluate("()=>{const l=MAPS.osm.getLayers().find(l=>l.options.icon);l.fire('click')}");pg.wait_for_timeout(300);ck('scheda dell\'impianto al tocco','€/L' in (pg.text_content('.leaflet-popup-content') or ''))
     pg.evaluate("MAPS.g.closePopup()");a=pg.evaluate("SM.k");pg.click('#gmap .smtog button');ck('giorno/notte',pg.evaluate("SM.k")!=a);pg.click('#gmap .smtog button')
     pg.click('#gmap .leaflet-control-zoom-out');pg.wait_for_timeout(700);k=pg.evaluate("SM.key===smKey()");ck('dopo lo zoom la mappa è aggiornata',k)
     r=pg.evaluate("()=>{const t=performance.now();for(let i=0;i<10;i++){SM.key='';osmLoad()}return Math.round((performance.now()-t)/10)}");ck('ridisegno veloce (<120 ms)',r<120,r)

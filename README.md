@@ -20,6 +20,8 @@ Vedi [README_BUILD.md](README_BUILD.md): `python3 build.py` rigenera i due HTML 
 - `ext29.js` concorrenti con carattere (discount, premium, inseguitore, aggressivo, opportunista), guerre dei prezzi, tregue, campagne.
 - `ext30.js` raccolta punti a tempo e decisioni con scadenza; `ext31.js` fedeltà personalizzabile in ogni regola.
 - `ext33.js` trattative fra compagnie, acquisizione di marchi, forniture ai marchi piccoli.
+- `ext35.js` acquisto di un distributore vero toccandolo sulla mappa (magnate, Italia ed estero): offerta, controproposte, rilanci dei rivali.
+- `ext36.js` franchising a condizioni trattate: canone, royalty, margine, contributo, durata, esclusiva; cessione in gestione delle proprie stazioni. Prova: `t93.py`.
 
 Quote, moltiplicatori, dimensioni e "umori" delle aziende sono valori di gioco, non statistiche ufficiali. Test: `t89.py` (stazione), `t90.py` (magnate).
 

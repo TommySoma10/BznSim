@@ -33,7 +33,7 @@ ACT.affric=el=>{const g=affFind(el.dataset.who);if(!g)return;const r=affRec(g);i
  if(Math.random()<.8){r.fix=12;toast('Richiamo accolto: la stazione si adegua nelle prossime settimane','ok')}else{dropAff(g,0,'ha rifiutato le tue richieste e lascia il marchio')}renderMain()};
 ACT.affrec=el=>{const g=affFind(el.dataset.who);if(!g)return;const r=affRec(g),rem=g.cs.reduce((a,c)=>a+c.Lw*c.mk*Math.max(0,(c.end-G.t)/10080),0)*.15;
  if(r.viol>=2)ask('Recedere dal contratto con «'+esc(g.name.split(' · ')[0])+'» per violazioni ripetute? Incassi una penale di '+eurM(rem)+'.',()=>{dropAff(g,rem,'è stata rimossa dal marchio per violazioni');renderMain()},{yes:'Recedi'});
- else ask('Recedere senza giusta causa? Paghi una penale di '+eurM(rem)+'.',()=>{if(spend(rem,null,0)){dropAff(g,0,'ha lasciato la rete (recesso)');renderMain()}},{yes:'Recedi e paga'})};
+ else ask('Recedere senza giusta causa? Paghi una penale di '+eurM(rem+fzBack(g))+(fzBack(g)?', compreso il canone da restituire':'')+'.',()=>{if(spend(rem+fzBack(g),null,0)){dropAff(g,0,'ha lasciato la rete (recesso)');renderMain()}},{yes:'Recedi e paga'})};
 function affCard(){const grp=affGroups();if(!grp.length)return card('Rete affiliati','<p class="muted">Nessuna stazione affiliata: accetta un\'offerta per iniziare. Qui vedrai volumi, qualità, violazioni e rapporti mensili.</p>');
  const rows=grp.map(g=>({g,r:affRec(g)})).sort((a,b)=>b.r.rev-a.r.rev);
  const body=rows.map(({g,r},i)=>{const qs=r.ins?`${r.ins.q}/100${r.q<45?' 🔴':r.q>=70?' 🟢':' 🟡'}`:'?';

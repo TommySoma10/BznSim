@@ -138,7 +138,10 @@ function processOrders(st){
   const L=Math.min(o.L,tk.cap-tk.vol);tk.cost=(tk.cost*tk.vol+o.p*L)/Math.max(1,tk.vol+L);tk.vol+=L;note('⛽ '+st.name+': consegna di '+num(L)+' L di '+fuelName(st,o.f)+' ('+o.n+')','ok')}}
 function autoReorder(st){
  for(const f of st.fuels){const r=st.reord[f];if(!r||!r.on)continue;const tk=st.tanks[f];if(tk.vol+pendingVol(st,f)>=r.min)continue;
-  const L=Math.min(r.qty,tk.cap-tk.vol-pendingVol(st,f));if(L<5000)continue;const res=placeOrder(st,f,L,st.sup[f]);if(!res.ok&&G.cash>0&&Math.random()<.2)note('Riordino automatico fallito ('+st.name+', '+fuelName(st,f)+'): '+res.m,'quiet')}}
+  const L=Math.min(r.qty,tk.cap-tk.vol-pendingVol(st,f));if(L<5000)continue;let res=placeOrder(st,f,L,st.sup[f]);
+  // il fornitore scelto non ha abbastanza prodotto: passa al successivo invece di lasciare la stazione a secco
+  if(!res.ok)for(const q of brandQuotes(st,f))if(!q.max||q.max>=L){const r2=placeOrder(st,f,L,q.id);if(r2.ok){res=r2;break}}
+  if(!res.ok&&G.cash>0&&Math.random()<.2)note('Riordino automatico fallito ('+st.name+', '+fuelName(st,f)+'): '+res.m,'quiet')}}
 
 /* ---------- prezzi concorrenza ---------- */
 function updateComps(st){
