@@ -48,7 +48,7 @@ CHG.prmd=el=>{PRMF.days=clamp(Math.round(+el.value)||1,1,30);renderMain()};
 CHG.prmh1=el=>{PRMF.h1=clamp(Math.round(+el.value)||0,0,23);if(PRMF.h2<=PRMF.h1)PRMF.h2=PRMF.h1+1;renderMain()};
 CHG.prmh2=el=>{PRMF.h2=clamp(Math.round(+el.value)||24,1,24);if(PRMF.h1>=PRMF.h2)PRMF.h1=PRMF.h2-1;renderMain()};
 CHG.prmall=el=>{PRMF.all=el.checked?1:0;renderMain()};
-ACT.prmgo=()=>{const st=activeSt(),f=PRMF,all=G.mode==='magnate'?f.all:0;if(prmList().filter(p=>p.e>dayOf(G.t)).length>=5){toast('Massimo 5 promozioni attive','warn');return}
+ACT.prmgo=()=>{const st=activeSt(),f=PRMF,all=G.mode==='magnate'?f.all:0;if(f.type==='pts'&&!lpProg(st)){toast('I punti doppi valgono solo con un programma fedeltà attivo: crealo qui sopra, oppure lancia una raccolta punti','warn');return}if(prmList().filter(p=>p.e>dayOf(G.t)).length>=5){toast('Massimo 5 promozioni attive','warn');return}
  const cost=Math.round((120+45*f.days)*C[st.cc].pi);if(!spend(cost,st))return;
  G.promos.push({type:f.type,val:f.val,s:dayOf(G.t),e:dayOf(G.t)+f.days,h1:f.h1,h2:f.h2,all:all?1:0,st:st.id});
  for(const s of G.stations)stRates(s);toast('Promozione lanciata','ok');renderMain()};

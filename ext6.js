@@ -54,7 +54,7 @@ ACT.acq=el=>{const i=+el.dataset.i,p=+el.dataset.p,r=RIVALS[i],v=Math.round(G.rv
 PAN.corp=()=>{
  rvInit();
  const rows=RIVALS.map((r,i)=>{const v=Math.round(G.rv[r[0]]);return`<tr class="sl-it"><td>${esc(r[0])}</td><td class="r">${num(v)}</td>${[5,10,25].map(p=>{const n=Math.round(v*p/100),c=n*ACQP;return`<td class="r"><button class="btn xs" data-a="acq" data-i="${i}" data-p="${p}" ${G.cash<c?'disabled':''}>${p}% · ${num(n)} staz.<br>${eurM(c)}</button></td>`}).join('')}</tr>`}).join('');
- return card('Acquisizioni',`<p class="muted">Puoi rilevare una parte della rete di un concorrente (circa ${eurM(ACQP)} per stazione). Le stazioni acquisite rendono ogni giorno e contano nella classifica. Rete acquisita finora: <b>${num(G.acqN||0)}</b> stazioni (≈ ${eurM((G.acqN||0)*ACQD)} al giorno).</p><div class="scroll"><table class="tbl"><thead><tr><th>Compagnia</th><th class="r">Stazioni</th><th class="r">5%</th><th class="r">10%</th><th class="r">25%</th></tr></thead><tbody>${rows}</tbody></table></div>`)+ipoCard()};
+ return maCard()+ipoCard()};
 {const ap=afterPanel;afterPanel=function(t){ap(t);if(t==='corp'&&G.ipo)lineChart($('#ipoCv'),G.ipo.h.slice(-150),'#3cc8e8',v=>'€'+v.toFixed(0))}}
 
 /* ---------- grafica: pedoni, lavaggio, tramonto ---------- */

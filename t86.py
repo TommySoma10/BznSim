@@ -21,6 +21,8 @@ with sync_playwright() as p:
         pg=b.new_page(viewport={'width':1100,'height':800});errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
         pg.route('**/*',lambda r:r.continue_() if r.request.url.startswith('file:') else r.abort())
         start(pg,off)
+        if off: SNAP=pg.evaluate("JSON.stringify(G)")
+        pg.evaluate("""(j)=>{G=JSON.parse(j);G.speed=0;let a=12345;Math.random=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}""",SNAP)
         if not off:
             pg.evaluate("G.fl=null;window.S0=(()=>{const o={};for(const s of G.sites){let t=0;for(const k in s.inv)t+=s.inv[k];o[s.id]=t}for(const x of G.ships)o[x.to]=(o.[x.to]||0)+x.L;return o})()".replace('o.[','o['))
         pg.evaluate(RUN,25)

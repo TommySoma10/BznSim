@@ -28,7 +28,7 @@ with sync_playwright() as p:
     pg.evaluate("for(const e of EVENTS)if(e.fn&&/camionisti|Tetto|informatico|contaminato|energetica/.test(e.n)){e.fn()}")
     print('cri',pg.evaluate("G.cri.map(c=>c.id).join()"),pg.evaluate("JSON.stringify(G.cap)"))
     pg.evaluate("for(let i=0;i<3*1440;i++)step()");print('cap clamp',pg.evaluate("[activeSt().prices.b95,G.cap.gas].join(' ')"))
-    pg.evaluate("EVENTS.find(e=>e.n==='Sciopero dei benzinai').fn()");print('benz modal',pg.evaluate("!document.querySelector('#modal').hidden"));pg.evaluate("document.querySelector('[data-a=myes]').click()");print('mode',pg.evaluate("G.cri.find(c=>c.id==='benz').mode"))
+    pg.evaluate("{const R=Math.random;Math.random=()=>.4;EVENTS.find(e=>e.n==='Sciopero dei benzinai').fn();Math.random=R}");print('benz modal',pg.evaluate("!document.querySelector('#modal').hidden"));pg.evaluate("document.querySelector('[data-a=myes]').click()");print('mode',pg.evaluate("G.cri.find(c=>c.id==='benz').mode"))
     pg.evaluate("for(let i=0;i<40*1440;i++)step()");print('cri after',pg.evaluate("G.cri.map(c=>c.id).join()"))
     # campagna
     pg.evaluate("G.tot.L=2e5");pg.evaluate("for(let i=0;i<2*1440;i++)step()");print('camp',pg.evaluate("JSON.stringify(G.camp)"))

@@ -134,3 +134,6 @@ body.phone .tblpx .pxc .btn{margin:2px}
 body.phone .tblpx .pxw{display:grid;grid-template-columns:repeat(4,minmax(40px,1fr));gap:4px;min-width:176px}
 body.phone .tblpx .pxw input{grid-column:1/-1;grid-row:1;width:100%;box-sizing:border-box}
 body.phone .tblpx .pxw .btn{margin:0;padding-left:.2rem;padding-right:.2rem}
+
+#tabs button.bdg{position:relative}#tabs button.bdg::after{content:'';position:absolute;top:5px;right:calc(50% - 20px);width:9px;height:9px;border-radius:50%;background:#e5322d}
+.dcx{border-left:3px solid var(--amber);padding:.5rem .7rem;margin:.5rem 0;background:rgba(255,178,26,.06);border-radius:6px}.dcx p{margin:.2rem 0 .5rem}

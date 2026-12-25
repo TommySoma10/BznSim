@@ -13,3 +13,12 @@ Vedi [README_BUILD.md](README_BUILD.md): `python3 build.py` rigenera i due HTML 
 - Nomi e colori delle compagnie petrolifere sono marchi reali usati come riferimento nel gioco; i colori sono approssimazioni, non specifiche ufficiali dei marchi.
 - `fetch_real.py` scarica impianti reali da OpenStreetMap e li incorpora in build (non inclusi finché non lo si esegue).
 - Fonti: confini © openpolis (province italiane) e Natural Earth (suddivisioni estere), dati © OpenStreetMap contributors (ODbL). Verifica le licenze originali prima di ridistribuire i file generati.
+
+## Dinamica di gioco (ext28–ext33)
+
+- `ext28.js` domanda per carburante, temperatura, previsioni, meteo; `ext32.js` zona di ogni distributore (11 tipi) e differenze regionali.
+- `ext29.js` concorrenti con carattere (discount, premium, inseguitore, aggressivo, opportunista), guerre dei prezzi, tregue, campagne.
+- `ext30.js` raccolta punti a tempo e decisioni con scadenza; `ext31.js` fedeltà personalizzabile in ogni regola.
+- `ext33.js` trattative fra compagnie, acquisizione di marchi, forniture ai marchi piccoli.
+
+Quote, moltiplicatori, dimensioni e "umori" delle aziende sono valori di gioco, non statistiche ufficiali. Test: `t89.py` (stazione), `t90.py` (magnate).

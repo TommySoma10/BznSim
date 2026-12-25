@@ -44,7 +44,7 @@ function compPxL(id,cc){const c=COMP[id];if(!c)return 0;const fam=c.fam==='gas'?
 function compTarget(cc,id,off){const f=finfo(id),c=C[cc];return Math.round((wFuel(id,cc)+(f.rm||0)+c.lm+off+excise(f.fam,cc)+(typeof dslWin==='function'&&(id==='d'||id==='dp')?dslWin(cc):0)+(typeof calL==='function'?calL(cc,f.fam):0))*(1+c.vat)*1000)/1000}
 
 /* ---------- stazioni ---------- */
-const mixShare=(cc,k)=>{const c=C[cc],f=fleet(cc,G?G.t:0),r=1-f.ev-c.lpg-c.cng,g=(1-f.ds)*r,d=f.ds*r;return{b95:g*.86,b98:g*.12,b100:g*.02,d:d*.80,db10:d*.06,h2:Math.min(.03,.004+.002*(G?G.t/525600:0))*r,dp:d*.11,hvo:d*.03,lpg:c.lpg,cng:c.cng}[k]||0};
+const mixShare=(cc,k)=>{const c=C[cc],f=fleet(cc,G?G.t:0),v=mixVar(cc),r=1-f.ev-c.lpg-c.cng,g=(1-f.ds)*r,d=f.ds*r;return{b95:g*(1-v.p98-v.p100),b98:g*v.p98,b100:g*v.p100,d:d*(1-v.dp-v.db10-v.hvo),db10:d*v.db10,h2:Math.min(.03,.004+.002*(G?G.t/525600:0))*r,dp:d*v.dp,hvo:d*v.hvo,lpg:c.lpg,cng:c.cng}[k]||0};
 function activeSt(){return G.stations[G.active]||G.stations[0]}
 function avgComp(st,k){if(!st.comps.length)return compTarget(st.cc,k,0);let s=0;for(const c of st.comps)s+=c.px[k]||compTarget(st.cc,k,0);return s/st.comps.length}
 function genComps(st,real){
@@ -76,16 +76,16 @@ function stRates(st){
  ensureSt(st);const c=C[st.cc],h=hourOf(G.t),dw=dowOf(G.t),b=brandObj(st),t=G.t;
  const dwF=st.road==='urban'?[1.05,1.05,1.05,1.05,1.1,.85,.7][dw]:st.road==='rural'?[1,1,1,1,1.05,.95,.85][dw]:[1,1,1,1,1.15,1.1,1.2][dw];
  const mo=dateOf(t).getUTCMonth(),sea=(st.road==='hwy'||st.road==='main')&&(mo===6||mo===7)?1.12:1;
- const base0=ROAD[st.road].base*(st.tm||1)*c.ci*dwF*sea*(1+eff('dem',st.cc)),base=base0*PROF[h];st.base0=base0;
+ const base0=ROAD[st.road].base*(st.tm||1)*c.ci*dwF*sea*(1+eff('dem',st.cc))*locDem(st),base=base0*PROF[h];st.base0=base0;
  const repM=.75+.5*st.rep/100,svc=1+.04*st.shop+.03*st.wash+.02*st.ev+(st.clean-60)*.002+(st.loy?.05:0)+(st.mkt?.06:0)+(st.staff.att>0?.03:0)+.03*st.food+.01*st.air+.02*st.shower;
  const cnt={};for(const f of st.fuels){const k=cmpKey(f);cnt[k]=(cnt[k]||0)+1}
  let tot=0;st.rates={};st.shares={};const K=14;
  for(const f of st.fuels){const k=cmpKey(f),avg=avgComp(st,k),P=st.prices[f];if(!avg||!P)continue;
-  const mA=b.pull*repM*svc*qualMult(f)*(typeof spec95Mult==='function'?spec95Mult(st,f):1)*Math.exp(-K*(P/avg-1));let cA=0;
-  for(const o of st.comps){const ob=BR[o.b]||WHITE,cp=o.px[k]||avg;cA+=ob.pull*Math.exp(-K*(cp/avg-1))}
-  const sh=mA/(mA+cA);st.shares[f]=sh;const r=base*mixShare(st.cc,k)/cnt[k]*sh;st.rates[f]=r;tot+=r}
+  const mA=b.pull*rpBoost(st)*repM*svc*qualMult(f)*(typeof spec95Mult==='function'?spec95Mult(st,f):1)*Math.exp(-K*(P/avg-1));let cA=0;
+  for(const o of st.comps){const ob=BR[o.b]||WHITE,cp=o.px[k]||avg;cA+=ob.pull*compAtt(o)*Math.exp(-K*(cp/avg-1))}
+  const sh=mA/(mA+cA);st.shares[f]=sh;const r=base*fuelDem(st,k)/cnt[k]*sh;st.rates[f]=r;tot+=r}
  if(typeof altF==='function')altF(st);
- const active=G.stations[G.active]===st;st.capF=active?1:Math.min(1,pumpCap(st)/Math.max(tot,.001));st.truckRate=truckRate(st,base0,h,dw);
+ const active=G.stations[G.active]===st;st.capF=active?1:Math.min(1,pumpCap(st)/Math.max(tot,.001));st.truckRate=truckRate(st,base0,h,dw)*truckDem(st);
  if(st.capF<1)for(const f in st.rates)st.rates[f]*=st.capF;
  {const hf=typeof hrF==='function'?hrF(st):1;if(hf!==1)for(const f in st.rates)st.rates[f]*=hf}
  {const hm=typeof hrMult==='function'?hrMult(st):1;if(hm!==1)for(const f in st.rates)st.rates[f]*=hm}
@@ -97,7 +97,7 @@ function bookSale(st,f,L,o){o=o||{};const tk=st.tanks[f];if(!tk)return 0;L=Math.
  const P=st.prices[f],c=C[st.cc],fam=finfo(f).fam,ex=excise(fam,st.cc),rev=L*P/(1+c.vat)-(typeof promoFd==='function'?promoFd(st,fam,L)/(1+c.vat):0),cg=L*(tk.cost+ex+(typeof addCostL==='function'?addCostL(st,fam,f):0));
  tk.vol-=L;G.cash+=rev-L*(typeof addCostL==='function'?addCostL(st,fam,f):0);G.fin.rev+=rev;G.fin.cogs+=cg;const d=st.day;d.L[f]=(d.L[f]||0)+L;d.mgf=d.mgf||{};d.mgf[f]=(d.mgf[f]||0)+rev-cg;d.rev+=rev;d.cogs+=cg;d.served++;
  shopSale(st,d);
- if(st.wash>0&&Math.random()<.07*st.wash){const s=6+3*st.wash;G.cash+=s;G.fin.rev+=s;G.fin.cogs+=s*.35;d.shop+=s;d.shopC+=s*.35}
+ if(st.wash>0&&Math.random()<.07*st.wash*wxWash(st)){const s=6+3*st.wash;G.cash+=s;G.fin.rev+=s;G.fin.cogs+=s*.35;d.shop+=s;d.shopC+=s*.35}
  if(o.tip){G.cash+=o.tip;G.fin.rev+=o.tip;d.tips+=o.tip}
  st.clean=Math.max(0,st.clean-.012);st.rep=clamp(st.rep+(o.perfect?.05:.004),0,100);
  if(G.mode==='magnate')G.co.rep=clamp(G.co.rep+.0004,0,100);
@@ -142,9 +142,12 @@ function autoReorder(st){
 
 /* ---------- prezzi concorrenza ---------- */
 function updateComps(st){
- for(const o of st.comps){for(const g of GEN){const t=compTarget(st.cc,g,o.off+o.dev[g]+eff('cmp',st.cc));let p=o.px[g];p+=(t-p)*(t>p?.6:.28);
-   if(st.fuels.includes(g)||st.fuels.some(x=>cmpKey(x)===g)){const mine=st.prices[g];if(mine&&mine<p*.97)p-=.003*Math.random()}
-   o.px[g]=Math.round(p*1000)/1000}}}
+ for(const o of st.comps){if(!o.dv0)o.dv0=Object.assign({},o.dev);
+  for(const g of GEN){o.dev[g]+=((o.dv0[g]||0)-(o.dev[g]||0))*.06+.0035*gauss();   // ogni impianto ha una politica di prezzo che deriva piano
+   const t=compTarget(st.cc,g,o.off+o.dev[g]+(o.aj||0)+eff('cmp',st.cc));let p=o.px[g];
+   // i prezzi cambiano a scatti: un impianto ritocca il listino circa 1 giorno su 3, subito se il mercato si è spostato di più di 4 centesimi
+   if(o.now)p=t;else if(Math.random()<.34||Math.abs(t-p)>.04)p+=(t-p)*(t>p?.75:.4);
+   o.px[g]=Math.round(p*1000)/1000}o.now=0}}
 function autoPrices(st){for(const f of st.fuels){const a=st.auto[f];if(!a)continue;let P=null;if(a.m==='follow')P=avgComp(st,cmpKey(f))+a.d;else if(a.m==='margin')P=marginPrice(st,f,a.d);if(P!=null)st.prices[f]=Math.round(clampPx(st,f,P)*1000)/1000}}
 
 /* ---------- costi ---------- */
@@ -170,12 +173,12 @@ function hourly(h){
 }
 function marketHour(){
  const M=G.M;let dr=0;for(const e of M.eff)if(e.k==='brent'&&e.left>0)dr+=e.v/(e.tot*24);
- M.brent=clamp(M.brent*(1+dr+.0022*gauss()+.0006*Math.log(M.mean/M.brent)),35,170);
+ M.brent=clamp(M.brent*(1+dr+.0027*Math.exp(M.lv||0)*gauss()+.0006*Math.log(M.mean/M.brent)),35,170);
  M.fx=clamp(M.fx+.0004*gauss()+.0005*(1.08-M.fx),.95,1.25)}
 function recalcCrack(){const M=G.M,mo=dateOf(G.t).getUTCMonth();
  const sum=Math.sin((mo-2)/12*Math.PI*2);M.cG=.11+.014*sum+M.ng+eff('cg','*');M.cD=.13-.014*sum+M.nd+eff('cd','*')}
 function dailyClose(){
- repLog();rvStep();const M=G.M;M.mean=clamp(M.mean*(1+.006*gauss()),52,108);M.ng+=-.1*M.ng+.004*gauss();M.nd+=-.1*M.nd+.004*gauss();
+ repLog();rvStep();const M=G.M;M.lv=(M.lv||0)*.93+.16*gauss();M.lv=clamp(M.lv,-.5,.9);M.mean=clamp(M.mean*(1+.006*gauss()),52,108);M.ng+=-.1*M.ng+.006*gauss();M.nd+=-.1*M.nd+.006*gauss();
  for(const cc in C){const b=M.basis[cc];for(const f in b)b[f]+=-.12*b[f]+.004*gauss();const s=M.stock[cc];for(const k in s)s[k]=clamp(s[k]+.06*(1-s[k])+.008*gauss(),.6,1.4)}
  for(let i=M.eff.length-1;i>=0;i--){const e=M.eff[i];e.left--;if(e.left<=0)M.eff.splice(i,1)}
  recalcCrack();M.hist.push(+M.brent.toFixed(2));if(M.hist.length>500)M.hist.shift();
@@ -208,7 +211,7 @@ function randomEvent(){
 
 /* ---------- patrimonio ---------- */
 function netWorth(){let v=G.cash-G.debt;for(const st of G.stations){v+=st.val*.85;for(const f of st.fuels){const t=st.tanks[f];v+=t.vol*t.cost}}
- if(typeof sitesWorth==='function')v+=sitesWorth();if(typeof giftLiab==='function')v-=giftLiab();return v}
+ if(typeof sitesWorth==='function')v+=sitesWorth();if(typeof giftLiab==='function')v-=giftLiab();if(G.acqN)v+=G.acqN*maVal();return v}
 
 /* ---------- note / log ---------- */
 function note(msg,kind){if(!G)return;G.log=G.log||[];G.log.unshift({t:G.t,m:msg,k:kind||''});if(G.log.length>120)G.log.pop();if(typeof toast==='function')toast(msg,kind)}

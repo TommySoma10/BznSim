@@ -149,12 +149,12 @@ function genOffers(){
   G.offers.push({id:'o'+(G.nid++),who:FIRM[rint(0,FIRM.length-1)]+' '+city.n,cc,lat:city.lat,lng:city.lng,fid,Lw:rint(3,40)*10000,mk:Math.round(mk*1000)/1000,weeks:rint(4,26),exp:G.t+7*1440})}}
 function acceptOffer(id){const i=G.offers.findIndex(o=>o.id===id);if(i<0)return{ok:0,m:'Offerta scaduta'};const o=G.offers.splice(i,1)[0];G.contracts.push(Object.assign({},o,{start:G.t,end:G.t+o.weeks*7*1440,fail:0,sold:0}));return{ok:1,m:'Contratto firmato con '+o.who}}
 function dailyContracts(){
- for(let i=G.contracts.length-1;i>=0;i--){const c=G.contracts[i];if(G.t>=c.end){G.contracts.splice(i,1);note('Contratto con '+c.who+' concluso','ok');continue}
-  const need=c.Lw/7*(c.fr?frFactor(c):1),key='fin:'+c.fid;let got=0;if(c.fr&&G.affAuto!==false&&typeof affSupply==='function')affSupply(c,need);
+ for(let i=G.contracts.length-1;i>=0;i--){const c=G.contracts[i];if(G.t>=c.end){G.contracts.splice(i,1);if(c.sup)srEnd(c);note('Contratto con '+c.who+' concluso','ok');continue}
+  const need=c.Lw/7*(c.fr?frFactor(c):1),key='fin:'+c.fid;let got=0;if((c.fr||c.sup)&&G.affAuto!==false&&typeof affSupply==='function')affSupply(c,need);
   const ds=G.sites.map(s=>({s,d:dist(s,c)})).filter(x=>x.d<1200&&(x.s.inv[key]||0)>1).sort((a,b)=>a.d-b.d);
   for(const x of ds){if(got>=need)break;const take=takeInv(x.s,key,need-got);if(take<=0)continue;got+=take;const fr=(typeof logRate==='function'?logRate('truck',x.d,take,1):.0105*x.d/100+.003),price=wFuel(cmpKey(c.fid),c.cc)+((cmpKey(c.fid)==='d'||cmpKey(c.fid)==='dp')&&typeof dslWin==='function'?dslWin(c.cc):0)+c.mk+(finfo(c.fid).cx?(finfo(c.fid).Q-(finfo(c.fid).tier==='prem'?.55:.2))*.05:0);
    const rev=take*price,cg=take*(x.s.cost[key]||(price-.02)),fc=take*fr;G.cash+=rev-fc;G.fin.rev+=rev;G.fin.cogs+=cg;G.fin.opex+=fc;c.sold+=take}
-  if(got<need*.9){c.fail++;const pen=(need-got)*.06;G.cash-=pen;G.fin.other-=pen;G.co.rep=clamp(G.co.rep-.3,0,100);if(c.fail>=5){note('❌ '+c.who+' ha rescisso il contratto: consegne mancate','bad');G.contracts.splice(i,1)}}else c.fail=0}}
+  if(got<need*.9){c.fail++;const pen=(need-got)*.06;G.cash-=pen;G.fin.other-=pen;G.co.rep=clamp(G.co.rep-.3,0,100);if(c.fail>=5){if(c.sup)srBreak(c);note('❌ '+c.who+' ha rescisso il contratto: consegne mancate','bad');G.contracts.splice(i,1)}}else c.fail=0}}
 
 /* ---------- cicli ---------- */
 function hourlyMag(h){if(G.mode!=='magnate'&&!G.sites.length)return;processShips()}
@@ -197,5 +197,5 @@ const GOALS=[
  {id:'st100',n:'Rete da 100 stazioni',f:()=>G.stations.length>=100},{id:'cc3',n:'Presenza in 3 paesi',f:()=>new Set(G.stations.map(s=>s.cc)).size>=3},
  {id:'cc8',n:'Presenza in 8 paesi',f:()=>new Set(G.stations.map(s=>s.cc)).size>=8},{id:'own',n:'Crei il tuo primo carburante',f:()=>G.products.length>=1},
  {id:'ref',n:'Possiedi una raffineria',f:()=>G.sites.some(s=>s.type==='refinery')},{id:'combo',n:'Combo da 8 al distributore',f:()=>G.stations.some(s=>s.combo>=8)}];
-function checkGoals(){if(typeof dailyExt==='function')dailyExt();if(typeof checkObj==='function')checkObj();G.goals=G.goals||{};for(const g of GOALS)if(!G.goals[g.id]&&g.f()){G.goals[g.id]=G.t;note('🏆 Obiettivo raggiunto: '+g.n,'ok')}}
+function checkGoals(){if(typeof dailyExt==='function'&&G.xd!==dayOf(G.t)){G.xd=dayOf(G.t);dailyExt()}if(typeof checkObj==='function')checkObj();G.goals=G.goals||{};for(const g of GOALS)if(!G.goals[g.id]&&g.f()){G.goals[g.id]=G.t;note('🏆 Obiettivo raggiunto: '+g.n,'ok')}}
 const RIVALS=[['Shell',18500],['TotalEnergies',9800],['BP / Aral',8600],['Eni',5400],['Esso',4600],['Repsol',3600],['Circle K',3200],['Orlen',2800],['OMV',2100],['MOL',2000],['Galp',1500],['Q8',1450],['IP',3800]];

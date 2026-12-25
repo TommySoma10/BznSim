@@ -74,7 +74,7 @@ PAN.rep=()=>{
 /* ---------- classifica viva ---------- */
 function rvInit(){if(G.rv)return;G.rv={};G.rvh=[];for(const r of RIVALS)G.rv[r[0]]=r[1]}
 function rvStep(){if(!G||!G.stations)return;rvInit();const mkt=1+.0004*(G.M?G.M.nd:0);
- for(const n in G.rv)G.rv[n]=Math.max(100,G.rv[n]*(1+.00025*gauss()+.00008*(n===G.co.name?0:1)*mkt));
+ for(const n in G.rv)if(G.rv[n]>0)G.rv[n]=Math.max(100,G.rv[n]*(1+.00025*gauss()+.00008*(n===G.co.name?0:1)*mkt));
  const day=Math.floor(G.t/1440);if(day%30===0){G.rvh.push({day,v:Object.assign({},G.rv)});if(G.rvh.length>40)G.rvh.shift()}}
 function rvList(){rvInit();const old=G.rvh.length?G.rvh[Math.max(0,G.rvh.length-2)].v:null;return RIVALS.map(r=>({n:r[0],v:Math.round(G.rv[r[0]]),me:0,d:old?G.rv[r[0]]/old[r[0]]-1:0}))}
 function myNet(){const fr=G.contracts.filter(c=>c.fr).length/2;return Math.round(G.stations.length+fr+(G.acqN||0))}

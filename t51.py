@@ -21,6 +21,7 @@ with sync_playwright() as p:
         for(const n of ['marketHour','dailyClose','dailyComp','randomEvent','rvStep']){const o=window[n];if(typeof o!=='function')continue;window[n]=function(){const q=Math.random;Math.random=R;try{return o.apply(this,arguments)}finally{Math.random=q}}}}""",int(os.environ.get('BS_SEED','1')))
     FL=int(os.environ.get('FLEET','0'))
     if FL:pg.evaluate("(n)=>{ACT.logbuy({dataset:{m:'truck',n:String(n)}})}",FL)
+    if os.environ.get('XJS'):pg.evaluate(os.environ['XJS'])
     nw0=pg.evaluate("netWorth()");print(scen,acc,'NW0',round(nw0/1e6,1))
     js="""(acc)=>{for(let d=0;d<30;d++){for(let i=0;i<1440;i++)step();
       if(!window.NOBOT&&d%(acc>=100?1:3)===0){for(const s of G.sites)if(s.type==='depot'){for(const f of ['b95','d']){const k='fin:'+f;const need=(acc>=100?4e6:2.5e6)-(s.inv[k]||0);if(need>3e5)marketBuy(s,k,Math.min(need,(s.cap-siteTot(s)-inboundTo(s))/2))}}}

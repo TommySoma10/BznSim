@@ -26,7 +26,7 @@ with sync_playwright() as p:
     pg.click('#wnext');pg.fill('#cname','Nordvia');pg.click('#wnext');pg.click('#wnext');pg.wait_for_timeout(800)
     pg.evaluate("G.sumMode='off';G.bk={mode:'off',every:30,last:0,n:0};G.cash=9e9")
     pg.click('#tab-corp');pg.wait_for_timeout(300)
-    pg.click('[data-a=acq][data-i="10"][data-p="5"]');pg.click('[data-a=myes]');pg.wait_for_timeout(200)
+    pg.evaluate("(()=>{const m=Math.random;Math.random=()=>.9;const c=maInit().co['Galp'];MAF={n:'Galp',pct:5,x:200};G.cash=Math.max(G.cash,1e9);ACT.masend();const x=G.ma.neg[0];x.day=0;maStep(x);Math.random=m;renderMain()})()");pg.wait_for_timeout(200)
     print('acq',pg.evaluate("[G.acqN,myNet()]"))
     pg.click('[data-a=ipo]') if pg.evaluate("netWorth()>=5e7") else print('nw',pg.evaluate("netWorth()"))
     if pg.evaluate("netWorth()>=5e7"):pg.click('[data-a=myes]')

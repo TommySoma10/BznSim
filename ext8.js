@@ -54,7 +54,7 @@ function alpA(t){const d=dateOf(t),x=d.getUTCMonth()*31+d.getUTCDate();
  if(x>=325||x<=77)return 1;if(x>=311)return(x-311)/14;if(x>=77&&x<=93)return 1-(x-77)/16;return 0}
 function altF(st){
  const r=st.rates,hasD=st.fuels.includes('d'),hasA=st.fuels.includes('da');st.alpLost=0;
- {const lb=typeof lpBoost==='function'?lpBoost(st):0;if(lb)for(const k in r)r[k]*=1+lb}
+ {const lb=typeof lpBoost==='function'?lpBoost(st):0;if(lb)for(const k in r)r[k]*=1+lb*lpFuelK(st,k)}
  // additivazione: più richiamo
  for(const k in r){const fm=finfo(k).fam;if(fm==='gas'||fm==='dsl'){const l=adLvl(st,k);if(l)r[k]*=1+ADDL[l].f}}
  const rd=(r.d||0)+(r.da||0);
