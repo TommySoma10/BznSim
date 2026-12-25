@@ -22,3 +22,9 @@ Vedi [README_BUILD.md](README_BUILD.md): `python3 build.py` rigenera i due HTML 
 - `ext33.js` trattative fra compagnie, acquisizione di marchi, forniture ai marchi piccoli.
 
 Quote, moltiplicatori, dimensioni e "umori" delle aziende sono valori di gioco, non statistiche ufficiali. Test: `t89.py` (stazione), `t90.py` (magnate).
+
+## Distributori reali
+
+`pumps.json` contiene 24.000 impianti italiani con posizione, marchio e scarto di prezzo, ricavati dall'elenco del 24/12/2026.
+Fonte: MIMIT, Osservatorio prezzi carburanti (open data, IODL 2.0). Per aggiornarlo: scarica i due CSV del ministero in una cartella e lancia `python3 make_pumps.py <cartella>`, poi `build.py`.
+Controllo: `MIMIT_DIR=<cartella> python3 t91.py`. Fuori dall'Italia i concorrenti sono generati; `fetch_pumps.py` li scarica da OpenStreetMap (ODbL) quando i server lo permettono.

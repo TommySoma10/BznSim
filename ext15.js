@@ -30,7 +30,7 @@ function euStations(){
  let k=0;const dup=x=>own.some(o=>Math.abs(o.lat-x.lat)<.0004&&Math.abs(o.lng-x.lng)<.0006);
  for(const x of EU.list){if(!b.contains([x.lat,x.lng])||k>900)continue;if(own.length&&dup(x))continue;k++;
   const px=estPx(x,key),rel=px-compTarget(x.cc,key,0),col=(G.mode==='magnate'&&(G.bo||[]).some(o=>o.osm===x.id))?'#ffd24a':pxCol(rel);
-  const pop=`<b>${esc(x.name)}</b><br>${esc(x.brand||'Indipendente')} · ${esc(C[x.cc]?C[x.cc].n:x.cc)}${x.hwy?' · autostrada/area di servizio':''}${x.addr?'<br>'+esc(x.addr):''}<br><b>${pr(px)} €/L</b> <small>${x.rp&&x.rp[key]?'(prezzo reale MIMIT)':'(stima del gioco, non prezzo reale)'}</small>${G.mode==='magnate'?(G.bo||[]).some(o=>o.osm===x.id)?'<br><b>★ Ha inviato un\'offerta di affiliazione</b> (scheda Marchio)':'<br><small>Può inviarti un\'offerta per entrare nel tuo marchio.</small>':''}`;
+  const pop=`<b>${esc(x.name)}</b><br>${esc(x.brand||'Indipendente')} · ${esc(C[x.cc]?C[x.cc].n:x.cc)}${x.hwy?' · autostrada/area di servizio':''}${x.addr?'<br>'+esc(x.addr):''}<br><b>${pr(px)} €/L</b> <small>${x.emb&&x.dp&&x.dp[key]!=null?'(prezzo di gioco, scarto reale)':x.rp&&x.rp[key]?'(prezzo reale MIMIT)':'(stima del gioco, non prezzo reale)'}</small>${G.mode==='magnate'?(G.bo||[]).some(o=>o.osm===x.id)?'<br><b>★ Ha inviato un\'offerta di affiliazione</b> (scheda Marchio)':'<br><small>Può inviarti un\'offerta per entrare nel tuo marchio.</small>':''}`;
   if(z>=12)L.marker([x.lat,x.lng],{icon:ppx(pr(px),col)}).bindPopup(pop).addTo(MAPS.osm);
   else L.circleMarker([x.lat,x.lng],{radius:5,color:'#fff',weight:1,fillColor:col,fillOpacity:.95}).bindPopup(pop).bindTooltip(pr(px)).addTo(MAPS.osm)}
  euStatus(EU.msg||('Distributori mostrati: '+k+' · prezzi stimati dal modello di mercato del gioco'))}

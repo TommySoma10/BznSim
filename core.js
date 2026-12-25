@@ -48,7 +48,7 @@ const mixShare=(cc,k)=>{const c=C[cc],f=fleet(cc,G?G.t:0),v=mixVar(cc),r=1-f.ev-
 function activeSt(){return G.stations[G.active]||G.stations[0]}
 function avgComp(st,k){if(!st.comps.length)return compTarget(st.cc,k,0);let s=0;for(const c of st.comps)s+=c.px[k]||compTarget(st.cc,k,0);return s/st.comps.length}
 function genComps(st,real){
- if(!(real&&real.length)&&typeof nearReal==='function'){const nr=nearReal(st);if(nr.length>=2)real=nr}
+ if(!(real&&real.length)&&typeof nearReal==='function'){const nr=nearReal(st);if(nr.length>=1)real=nr}
  const c=C[st.cc],pool=brandsFor(st.cc),n=Math.max(2,{hwy:2,main:3,urban:5,rural:2}[st.road]+rint(0,1));st.comps=[];
  const mk=(b,name,lat,lng)=>{const o={b:b.id,n:name||b.n,lat,lng,off:rnd(-.012,.012)+(b.mk-.03)*.6,dev:{},px:{}};for(const k of GEN)o.dev[k]=rnd(-.008,.008);return o};
  if(real&&real.length){for(const r of real.slice(0,7)){const nm=(r.brand||r.name||'').toLowerCase();let b=pool.find(x=>nm.includes(x.n.toLowerCase())||nm.includes(x.id))||Object.values(BR).find(x=>nm.includes(x.n.toLowerCase()));

@@ -154,15 +154,15 @@ function genBrandOffers(){
   if(!free.length)p=0;else{const tot=free.reduce((q,x)=>q+x.s,0);let r=Math.random()*tot;for(const x of free){r-=x.s;if(r<=0){area=x.a;break}}area=area||free[0].a;
    p=clamp(p*(.6+.8*free.reduce((q,x)=>q+x.s,0)/z.list.length)*(1+.15*Math.min(4,z.list.length-1)),0,.7);cap=Math.min(14,4+z.list.length*2)}}
  if(open<cap&&Math.random()<p){
-  const real=FRM_OSM().filter(x=>!frTaken(x.id)&&inZones(x)&&(act||presenceOk(x))&&(!x.bo||x.bo.id!=='own'));let o=null;
-  if(real.length&&Math.random()<.85){const x=real[rint(0,real.length-1)],rd=x.hwy?'hwy':'main';
-   o={id:'b'+(G.nid++),kind:'fr',who:x.name+(x.addr?' · '+x.addr:''),osm:x.id,cur:x.brand||'indipendente',cc:x.cc||countryOf(x)||nearestCountry(x),lat:x.lat,lng:x.lng,road:rd,Lw:rint(2,8)*10000*(x.hwy?1.6:1),mk:offMk(x.lat,x.lng),weeks:rint(52,156),exp:G.t+10*1440,real:1}}
+  const bx=act?z.list.map(a=>[a.lat,a.lng,Math.max(a.r||0,150)/111]):null,rx=pumPick(x=>(act||!x.emb)&&(!act||bx.some(b=>Math.abs(x.lat-b[0])<b[2]&&Math.abs(x.lng-b[1])<b[2]*1.8))&&(!x.bo||x.bo.id!=='own')&&(act||presenceOk(x))&&inZones(x)&&!frTaken(x.id),act||EU.list.length>PUM.list.length?24500:0),real=rx?[rx]:[];let o=null;
+  if(real.length&&(real[0].emb||Math.random()<.85)){const x=real[rint(0,real.length-1)];
+   o=pumOffer(x)}
   else if(act&&area){let lat,lng,ok=false;for(let t=0;t<40&&!ok;t++){const ang=Math.random()*6.2832,rr=area.r*Math.sqrt(Math.random());lat=area.lat+rr*Math.cos(ang)/111;lng=area.lng+rr*Math.sin(ang)/(111*Math.cos(area.lat*Math.PI/180));ok=zHas(area,{lat,lng})}
-   if(ok){const q=provOf({lat,lng}),ad=admOf({lat,lng}),cc=q?'IT':(ad&&C[ad[0]]?ad[0]:nearestCountry({lat,lng})),city=nearestCity({lat,lng},cc),dd=dist({lat,lng},city);
+   if(ok&&!(PUM.cc.IT&&provOf({lat,lng}))){const q=provOf({lat,lng}),ad=admOf({lat,lng}),cc=q?'IT':(ad&&C[ad[0]]?ad[0]:nearestCountry({lat,lng})),city=nearestCity({lat,lng},cc),dd=dist({lat,lng},city);
    o={id:'b'+(G.nid++),kind:'fr',who:'Stazione indipendente '+((q||ad)&&dd>12?(q||ad)[q?0:1]+' ('+Math.round(dd)+' km da '+city.n+')':city.n+(dd>8?' ('+Math.round(dd)+' km)':'')),cur:'indipendente',cc,lat,lng,road:dd<6?'urban':['main','rural','hwy'][rint(0,2)],Lw:rint(2,8)*10000,mk:offMk(lat,lng),weeks:rint(52,156),exp:G.t+10*1440}}}
   else{for(let k=0;k<20&&!o;k++){const cc0=wCC(),c0=C[cc0].cities[rint(0,C[cc0].cities.length-1)],lat=c0.lat+rnd(-.3,.3),lng=c0.lng+rnd(-.3,.3);
    const cell=bestCell({lat,lng});if(!cell||!C[cell[0]])continue;/* il punto deve cadere davvero su terra, in un paese del gioco */
-   const cc=cell[0],city=cc===cc0?c0:nearestCity({lat,lng},cc);if(!act&&!presenceOk({lat,lng,cc}))continue;
+   const cc=cell[0],city=cc===cc0?c0:nearestCity({lat,lng},cc);if(!act&&!presenceOk({lat,lng,cc}))continue;if(PUM.cc[cc]){const x=pumNear(cc,lat,lng,Math.random()<.06?'hwy':'main',25);if(!x||frTaken(x.id))continue;o=pumOffer(x);break}
    o={id:'b'+(G.nid++),kind:'fr',who:'Stazione indipendente '+city.n,cur:'indipendente',cc,lat,lng,road:['main','urban','rural','hwy'][rint(0,3)],Lw:rint(2,8)*10000,mk:offMk(lat,lng),weeks:rint(52,156),exp:G.t+10*1440}}}
   if(o&&inZones(o)){G.bo.push(o);note('🏷️ Offerta di affiliazione da «'+o.who.split(' · ')[0]+'» ('+C[o.cc].n+')','ok')}}
  if(G.stations.length>2&&Math.random()<.04){const st=G.stations[rint(0,G.stations.length-1)];if(!st.sale)G.bo.push({id:'b'+(G.nid++),kind:'bid',sid:st.id,who:FIRM[rint(0,FIRM.length-1)]+' Holding',price:Math.round(st.val*rnd(.85,1.35)),exp:G.t+7*1440})}}

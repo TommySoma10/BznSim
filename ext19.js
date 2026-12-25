@@ -40,13 +40,13 @@ function mmFuel(desc){const d=String(desc||'').toLowerCase();if(/gpl|metano|gnl|
  if(/hvo|xtl|bio/.test(d))return null;if(/gasolio|diesel/.test(d))return'd';
  if(/100/.test(d))return'b100';if(/blu[e]?\s*super|v-?power|hiperformance|supreme|98|plus|excellium|ultimate|super\s*\+|extra|top/.test(d))return'b98';if(/benzina|super/.test(d))return'b95';return null}
 const mmNum=s=>{const v=parseFloat(String(s).replace(',','.'));return isFinite(v)?v:NaN};
-function mmCsv(txt){const L=txt.split(/\r?\n/).filter(l=>l.trim());const R=L.map(l=>l.split(';').map(c=>c.trim().replace(/^"|"$/g,'')));const h=R.findIndex(r=>r.some(c=>/id\s*impianto/i.test(c)));return{head:h>=0?R[h].map(c=>c.toLowerCase().replace(/[^a-z]/g,'')):null,rows:R.slice(h>=0?h+1:0),first:R[0]&&R[0].join(' ')}}
+function mmCsv(txt){const L=txt.split(/\r?\n/).filter(l=>l.trim());const R=L.map(l=>l.split(l.includes('|')?'|':';').map(c=>c.trim().replace(/^"|"$/g,'')));const h=R.findIndex(r=>r.some(c=>/id\s*impianto/i.test(c)));return{head:h>=0?R[h].map(c=>c.toLowerCase().replace(/[^a-z]/g,'')):null,rows:R.slice(h>=0?h+1:0),first:R[0]&&R[0].join(' ')}}
 function mmBuild(texts){let reg=null,prz=null,date='';
  for(const t of texts){const c=mmCsv(t);const H=c.head;const isReg=H?H.includes('latitudine'):(c.rows[0]||[]).length>=9,isPrz=H?H.includes('prezzo'):(c.rows[0]||[]).length>=3&&(c.rows[0]||[]).length<=6;
   if(c.first&&/estrazione/i.test(c.first)&&!date)date=c.first.replace(/^.*?(\d{4}-\d{2}-\d{2}|\d{2}[\/-]\d{2}[\/-]\d{4}).*$/,'$1');
   const ix=(n,d)=>H&&H.indexOf(n)>=0?H.indexOf(n):d;
   if(isReg&&!reg){const a={id:ix('idimpianto',0),bf:ix('bandiera',2),tp:ix('tipoimpianto',3),nm:ix('nomeimpianto',4),ad:ix('indirizzo',5),co:ix('comune',6),la:ix('latitudine',8),lo:ix('longitudine',9)};reg=new Map();
-   for(const r of c.rows){const la=mmNum(r[a.la]),lo=mmNum(r[a.lo]);if(!(la>35&&la<48&&lo>6&&lo<19))continue;reg.set(r[a.id],{la,lo,b:r[a.bf]||'',tp:r[a.tp]||'',nm:r[a.nm]||'',ad:[r[a.ad],r[a.co]].filter(Boolean).join(', ')})}}
+   for(const r of c.rows){const la=mmNum(r[H&&r.length>H.length?r.length-2:a.la]),lo=mmNum(r[H&&r.length>H.length?r.length-1:a.lo]);if(!(la>35&&la<48&&lo>6&&lo<19))continue;reg.set(r[a.id],{la,lo,b:r[a.bf]||'',tp:r[a.tp]||'',nm:r[a.nm]||'',ad:[r[a.ad],r[a.co]].filter(Boolean).join(', ')})}}
   else if(isPrz&&!prz){const a={id:ix('idimpianto',0),ds:ix('desccarburante',1),pr:ix('prezzo',2),sf:ix('isself',3)};prz=new Map();
    for(const r of c.rows){const k=mmFuel(r[a.ds]);if(!k)continue;const p=mmNum(r[a.pr]);if(!(p>.8&&p<4))continue;const self=String(r[a.sf])==='1';let o=prz.get(r[a.id]);if(!o)prz.set(r[a.id],o={});const cur=o[k];if(!cur||(self&&!cur.s)||(self===!!cur.s&&p<cur.p))o[k]={p,s:self}}}}
  if(!reg||!prz)return null;const out=[];
