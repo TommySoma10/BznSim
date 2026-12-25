@@ -1,7 +1,6 @@
 /* ===== versione Lite: tutto offline, mappa generica senza immagini, solo nomi delle città ===== */
 const LITE=true;
 {const nope=()=>Promise.reject(new TypeError('Versione Lite: nessuna connessione usata'));window.fetch=nope;}
-OFFMAP.m=OFFMAP.s={type:'GeometryCollection',geometries:[]};
 L.tileLayer=()=>L.layerGroup();
 document.addEventListener('DOMContentLoaded',()=>{const f=()=>document.body.classList.toggle('phone',innerWidth<700);f();addEventListener('resize',f)});
 

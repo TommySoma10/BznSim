@@ -25,11 +25,25 @@ print(len(open('benzinaio-simulator.html').read())//1024,'KB')
 import shutil
 def build_lite():
     os.makedirs('lite',exist_ok=True)
-    import json as _j
-    od=open('offmap_data.js').read();o=_j.loads(od[len('const OFFMAP='):].rstrip().rstrip(';'));o.pop('m');o.pop('s')
-    lod='const OFFMAP='+_j.dumps(o,separators=(',',':'))+';\n'
-    js2=js.replace(od,lod)+'\n'+open('lite.js').read()
-    h=sh.replace('/*LFCSS*/',lfcss+'\n.leaflet-control-layers,.tilewarn,.maptog{display:none!important}').replace('/*LFJS*/',lfjs).replace('/*CSS*/',css).replace('/*JS*/',js2.replace('</script>','<\\/script>')).replace('/*BODYCLASS*/','')
+    import json as _j,base64 as _b
+    od=open('offmap_data.js').read();o=_j.loads(od[len('const OFFMAP='):].rstrip().rstrip(';'))
+    def pack(gs):   # geometrie a 0,01 gradi: differenze zigzag/varint in base64 (vedi smDec in litemap.js)
+        r=bytearray();p=[0,0]
+        def v(n):
+            while n>127:r.append(n&127|128);n>>=7
+            r.append(n)
+        for g in filter(None,gs):
+            t,c=g['type'],g['coordinates']
+            for poly in ([c] if t=='Polygon' else c if t=='MultiPolygon' else [[c]] if t=='LineString' else [[x] for x in c]):
+                v(len(poly))
+                for ring in poly:
+                    v(len(ring))
+                    for q in ring:
+                        for k in (0,1):n=round(q[k]*100);d=n-p[k];p[k]=n;v(d*2 if d>=0 else -d*2-1)
+        return _b.b64encode(bytes(r)).decode()
+    lod='const OFFMAP={};const MAPK='+_j.dumps({k:pack(o[k]['geometries']) for k in o},separators=(',',':'))+';\n'
+    js2=js.replace(od,lod)+'\n'+open('lite.js').read()+'\n'+open('litemap.js').read()
+    h=sh.replace('/*LFCSS*/',lfcss+'\n'+open('litemap.css').read()+'\n.leaflet-control-layers,.tilewarn,.maptog{display:none!important}').replace('/*LFJS*/',lfjs).replace('/*CSS*/',css).replace('/*JS*/',js2.replace('</script>','<\\/script>')).replace('/*BODYCLASS*/','')
     h=re.sub(r'<link rel="preconnect"[^>]*>(<link rel="preconnect"[^>]*>)?','',h)
     h=re.sub(r'<link[^>]*fonts\.googleapis[^>]*>','',h)
     h=h.replace('</head>','<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#0c151d"><script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script></head>',1)

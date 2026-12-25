@@ -37,6 +37,22 @@ for pv,rs in g.items():
     for r in rs:
         if abs(r['la']-ml)>1.2 or abs(r['lo']-mo)>1.6:bad['lontano dalla provincia']+=1
         else:keep.append(r)
+# coordinate sbagliate nell'elenco: impianto lontano dagli altri del suo comune, oppure immerso in un altro comune (punto generico messo in centro città)
+import math
+def km(a,b):return math.hypot((a['la']-b['la'])*111,(a['lo']-b['lo'])*111*math.cos(math.radians(a['la'])))
+g=co.defaultdict(list);cell=co.defaultdict(list)
+for r in keep:g[(r['pv'],r['c'])].append(r);cell[(int(r['la']*10),int(r['lo']*10))].append(r)
+def wrong(r):
+    s=g[(r['pv'],r['c'])]
+    if len(s)>=3:
+        m={'la':st.median(x['la'] for x in s),'lo':st.median(x['lo'] for x in s)}
+        if km(r,m)>(28 if len(s)>=60 else 15):return 1
+    a,b=int(r['la']*10),int(r['lo']*10);n=sorted((km(r,x),i,x['c'],x['pv']) for i,x in enumerate(x for i in(-1,0,1) for j in(-1,0,1) for x in cell[(a+i,b+j)]) if x is not r)[:12]
+    if len(n)<12 or n[-1][0]>5 or any(x[2]==r['c'] for x in n):return 0
+    if all(x[3]!=r['pv'] for x in n):return 1   # tutt'intorno solo impianti di un'altra provincia
+    return co.Counter(x[2] for x in n).most_common(1)[0][1]>=11
+w=[r for r in keep if wrong(r)];ws={id(r) for r in w};keep=[r for r in keep if id(r) not in ws];bad['coordinate sbagliate']=len(w)
+print('esempi scartati:',[(r['c'],r['pv'],r['la'],r['lo']) for r in w[:12]])
 med={k:round(st.median(r['p'][k][0] for r in keep if k in r['p']),3) for k in('b95','d')}
 NAME={'Agip Eni':'Eni','Api-Ip':'IP','Pompe Bianche':'','CONAD':'Conad','Ego':'EGO'}
 def var(o,n):
@@ -67,6 +83,7 @@ for f in glob.glob(D+'/pumps_*.csv'):
         seen.add(q[0]);n=(q[3] or q[5] or q[4]).split(';')[0].strip()[:28];eu[ct[0]].append(dict(la=float(q[1]),lo=float(q[2]),b=n,hw=False,c=ct[1],p={}))
 for cc,rs in sorted(eu.items()):
     if cc=='IT':continue
+    if len({r['c'] for r in rs})<sum(1 for c in C if c[0]==cc):print(cc,'incompleto, non incluso');continue   # un Paese entra solo con tutte le sue città
     n=[x for x,_ in co.Counter(r['b'] for r in rs).most_common()];c=sorted({r['c'] for r in rs});out['eu'].append({'cc':cc,'n':len(rs),'b':n,'c':c,'x':pack(rs,n,c)})
     print(cc,len(rs),c,n[:7])
 json.dump(out,open('pumps.json','w'),ensure_ascii=False,separators=(',',':'));print(os.path.getsize('pumps.json')//1024,'KB')
